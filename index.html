@@ -344,7 +344,7 @@
 
     <!-- 5. 아카이브 & 푸터 (Work) -->
     <section id="Work" class="pic_wrap section" aria-label="작업 및 아카이브 갤러리">
-      <div class="section-scroll">
+      <div class="section-scroll" id="work-scroll">
         <div class="min">
           <ul>
             <li role="button" tabindex="0" style="background-image: url('inc/images/photo/photo_12.jpg')" data-desc="21세기라지만 생존을 위해 달리던 원시 시대">
@@ -407,9 +407,10 @@
     </section>
   </main>
 
-  <!-- Info 섹션 전용 하단 그라데이션 & 스크롤 버튼 -->
+  <!-- Info & Work 섹션 하단 그라데이션 & 스크롤 이동 버튼 -->
   <div id="info-scroll-gradient" aria-hidden="true"></div>
-  <button type="button" id="scroll-bottom-btn" class="scroll-bottom-btn" aria-label="Info 섹션 맨 아래로 이동">
+  <div id="work-scroll-gradient" aria-hidden="true"></div>
+  <button type="button" id="scroll-bottom-btn" class="scroll-bottom-btn" aria-label="섹션 맨 아래로 이동">
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path d="M8 2.75V13.25M8 13.25L3.75 9M8 13.25L12.25 9" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
@@ -487,30 +488,48 @@
         clearTimeout(toastTimer);
       }
 
-      // 3. Info 섹션 하단 그라데이션 & 하단 이동 버튼 상태 동기화
+      // 3. Info & Work(.section-scroll) 하단 그라데이션 & 하단 이동 버튼 상태 동기화
       const infoScroll = document.getElementById('info-scroll');
+      const workScroll = document.getElementById('work-scroll');
       const bottomBtn = document.getElementById('scroll-bottom-btn');
+      let currentScrollSectionId = '';
 
-      function updateInfoScrollState() {
-        if (!document.body.classList.contains('is-info-active')) {
-          document.body.classList.remove('is-info-bottom');
+      function getActiveScrollContainer() {
+        if (currentScrollSectionId === 'Info') return infoScroll;
+        if (currentScrollSectionId === 'Work') return workScroll;
+        return null;
+      }
+
+      function updateScrollBottomBtnState() {
+        const activeScroller = getActiveScrollContainer();
+
+        if (!activeScroller) {
+          document.body.classList.remove('is-info-bottom', 'is-work-bottom');
           bottomBtn.classList.remove('is-visible');
           return;
         }
-        const hasScroll = infoScroll.scrollHeight > infoScroll.clientHeight + 4;
-        const atBottom = infoScroll.scrollTop + infoScroll.clientHeight >= infoScroll.scrollHeight - 20;
-        const nearBottom = infoScroll.scrollTop + infoScroll.clientHeight >= infoScroll.scrollHeight - 40;
 
-        document.body.classList.toggle('is-info-bottom', !hasScroll || atBottom);
+        const hasScroll = activeScroller.scrollHeight > activeScroller.clientHeight + 4;
+        const atBottom = activeScroller.scrollTop + activeScroller.clientHeight >= activeScroller.scrollHeight - 20;
+        const nearBottom = activeScroller.scrollTop + activeScroller.clientHeight >= activeScroller.scrollHeight - 40;
+        const isAtEnd = !hasScroll || atBottom;
+
+        document.body.classList.toggle('is-info-bottom', currentScrollSectionId === 'Info' && isAtEnd);
+        document.body.classList.toggle('is-work-bottom', currentScrollSectionId === 'Work' && isAtEnd);
+
         bottomBtn.classList.toggle('is-visible', hasScroll && !nearBottom);
       }
 
-      infoScroll.addEventListener('scroll', updateInfoScrollState, { passive: true });
-      window.addEventListener('resize', updateInfoScrollState, { passive: true });
+      [infoScroll, workScroll].forEach((scroller) => {
+        if (!scroller) return;
+        scroller.addEventListener('scroll', updateScrollBottomBtnState, { passive: true });
+      });
+      window.addEventListener('resize', updateScrollBottomBtnState, { passive: true });
 
       bottomBtn.addEventListener('click', () => {
-        if (!document.body.classList.contains('is-info-active')) return;
-        infoScroll.scrollTo({ top: infoScroll.scrollHeight, behavior: 'smooth' });
+        const activeScroller = getActiveScrollContainer();
+        if (!activeScroller) return;
+        activeScroller.scrollTo({ top: activeScroller.scrollHeight, behavior: 'smooth' });
       });
 
       // 4. IntersectionObserver 기반 섹션 감지 및 인디케이터 동기화
@@ -528,18 +547,28 @@
               playHighlightDemoOnce();
             }
 
-            if (id === 'Info') {
-              document.body.classList.add('is-info-active');
-              updateInfoScrollState();
+            if (id === 'Info' || id === 'Work') {
+              currentScrollSectionId = id;
+              document.body.classList.add('is-scroll-section-active');
+              document.body.classList.toggle('is-info-active', id === 'Info');
+              document.body.classList.toggle('is-work-active', id === 'Work');
+              updateScrollBottomBtnState();
             } else {
-              document.body.classList.remove('is-info-active', 'is-info-bottom');
+              currentScrollSectionId = '';
+              document.body.classList.remove(
+                'is-scroll-section-active',
+                'is-info-active',
+                'is-work-active',
+                'is-info-bottom',
+                'is-work-bottom'
+              );
               bottomBtn.classList.remove('is-visible');
             }
 
             closeToast();
           });
         },
-        { root: fullpage, threshold: 0.6 }
+        { root: fullpage, threshold: 0.25 }
       );
 
       sections.forEach((sec) => sectionObserver.observe(sec));

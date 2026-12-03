@@ -576,6 +576,23 @@ body.is-info-active:not(.is-info-bottom) #info-scroll-gradient {
 	opacity: 1;
 }
 
+#work-scroll-gradient {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: calc(64px + env(safe-area-inset-bottom));
+	background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.96) 85%, #000000 100%);
+	pointer-events: none;
+	z-index: 90;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+body.is-work-active:not(.is-work-bottom) #work-scroll-gradient {
+	opacity: 1;
+}
+
 .scroll-bottom-btn {
 	position: fixed;
 	left: 50%;
@@ -585,8 +602,10 @@ body.is-info-active:not(.is-info-bottom) #info-scroll-gradient {
 	height: 34px;
 	border: none;
 	border-radius: 50%;
-	background: #ffffff;
-	color: #191919;
+	background: rgba(25, 25, 25, 0.86);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	color: #ffffff;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -594,29 +613,29 @@ body.is-info-active:not(.is-info-bottom) #info-scroll-gradient {
 	z-index: 96;
 	opacity: 0;
 	pointer-events: none;
-	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
 	transition: opacity 0.18s ease, transform 0.2s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 	-webkit-tap-highlight-color: transparent;
 }
 
-body.is-info-active .scroll-bottom-btn.is-visible {
+body.is-scroll-section-active .scroll-bottom-btn.is-visible {
 	opacity: 1;
 	transform: translateX(-50%) translateY(0);
 	pointer-events: auto;
 }
 
 .scroll-bottom-btn:hover {
-	background: #fafafa;
-	box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+	background: rgba(25, 25, 25, 0.96);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
 	transform: translateX(-50%) translateY(-1px);
 }
 
 .scroll-bottom-btn:active {
-	background: #f2f2f2;
+	background: #111111;
 	transform: translateX(-50%) translateY(0) scale(0.96);
 }
 
-body:not(.is-info-active) .scroll-bottom-btn,
+body:not(.is-scroll-section-active) .scroll-bottom-btn,
 body.lb-open .scroll-bottom-btn {
 	opacity: 0;
 	pointer-events: none;
